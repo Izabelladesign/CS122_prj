@@ -10,7 +10,6 @@ from game_logic import (
     FLOWERS,
     can_interact,
 )
-
 from order_checker import check_order
 
 
@@ -19,48 +18,56 @@ SCREEN_HEIGHT = 700
 SCREEN_TITLE = "Petal Perfect"
 
 CREAM = (250, 242, 220)
+WALL = (248, 205, 173)
+FLOOR = (169, 93, 49)
+FLOOR_LINE = (119, 62, 38)
 BLACK = (25, 25, 25)
 WHITE = (255, 255, 255)
 BLUE = (55, 130, 235)
 ORANGE = (245, 150, 55)
 BROWN = (125, 75, 40)
 DARK_BROWN = (75, 42, 25)
-PURPLE = (145, 90, 190)
 GREEN = (45, 120, 65)
-RED = (210, 75, 75)
-PINK = (245, 145, 180)
-YELLOW = (245, 205, 55)
-LIGHT_GRAY = (220, 220, 220)
+PURPLE = (145, 90, 190)
+HUD_CREAM = (255, 235, 198)
+HUD_BORDER = (104, 55, 35)
+RED_TEXT = (160, 45, 45)
 
-
-DOOR_X, DOOR_Y = 55, 545
-
+DOOR_RECT = (25, 475, 125, 175)
+WINDOW_RECT = (205, 520, 190, 125)
+FRONT_DESK_RECT = (185, 445, 290, 95)
+SHELF_RECT = (170, 155, 590, 285)
+WRAPPING_RECT = (735, 35, 230, 205)
 
 FLOWER_SPOTS = [
-    (130, 260),
-    (290, 260),
-    (450, 260),
-    (610, 260),
-    (770, 260),
-    (130, 380),
-    (290, 380),
-    (450, 380),
+    (245, 300),
+    (385, 300),
+    (525, 300),
+    (665, 300),
+    (245, 165),
+    (385, 165),
+    (525, 165),
+    (665, 165),
 ]
 
+ORDER_PANEL_RECT = (620, 500, 350, 95)
 
-FLOWER_COLORS = {
-    "Rose": RED,
-    "Tulip": PINK,
-    "Sunflower": YELLOW,
-    "Lily": WHITE,
-    "Daisy": LIGHT_GRAY,
-    "Orchid": PURPLE,
-    "Carnation": PINK,
-    "Baby's Breath": WHITE,
+FLOWER_IMAGE_FILES = {
+    "Rose": "rose_bucket.png",
+    "Tulip": "tulip_bucket.png",
+    "Sunflower": "sunflower_bucket.png",
+    "Lily": "lily_bucket.png",
+    "Daisy": "daisy_bucket.png",
+    "Orchid": "orchid_bucket.png",
+    "Carnation": "carnation_bucket.png",
+    "Baby's Breath": "babys_breath_bucket.png",
 }
 
-
 CUSTOMERS_FILE = Path(__file__).parent / "data" / "customers.json"
+ASSETS_FOLDER = Path(__file__).parent / "assets" / "PNGS"
+
+BACKGROUND_IMAGE = ASSETS_FOLDER / "shop_background.png"
+
 
 with CUSTOMERS_FILE.open(encoding="utf-8") as file:
     CUSTOMER_DATA = json.load(file)
@@ -75,7 +82,7 @@ class PetalPerfectGame(arcade.Window):
             SCREEN_TITLE,
         )
 
-        self.player_x = 180
+        self.player_x = 500
         self.player_y = 105
         self.player_size = 32
         self.held_keys = set()
@@ -94,7 +101,31 @@ class PetalPerfectGame(arcade.Window):
             "Walk near a flower, then click it."
         )
 
+        self.bucket_textures = {}
+
+        for flower in FLOWERS:
+            image_name = FLOWER_IMAGE_FILES.get(flower.name)
+
+            if image_name:
+                image_path = ASSETS_FOLDER / image_name
+
+                if image_path.exists():
+                    self.bucket_textures[flower.name] = (
+                        arcade.load_texture(image_path)
+                    )
+
+        self.background_texture = self.load_texture(
+            BACKGROUND_IMAGE
+        )
+
         self.spawn_customer()
+
+    @staticmethod
+    def load_texture(path):
+        if path.exists():
+            return arcade.load_texture(path)
+
+        return None
 
     def spawn_customer(self):
         data = CUSTOMER_DATA[
@@ -105,10 +136,10 @@ class PetalPerfectGame(arcade.Window):
             name=data["name"],
             requested_flower=data["required_flowers"][0],
             budget=data["budget"],
-            x=DOOR_X,
-            y=DOOR_Y,
-            desk_target=(510, 585),
-            door_target=(DOOR_X, DOOR_Y),
+            x=25,
+            y=DOOR_RECT[1] + 80,
+            desk_target=(520, 585),
+            door_target=(25, DOOR_RECT[1] + 80),
             occasion=data["occasion"],
             request=data["request"],
             required_flowers=data["required_flowers"],
@@ -123,30 +154,124 @@ class PetalPerfectGame(arcade.Window):
             f"{data['name']} is entering the shop..."
         )
 
-    def draw_box(
-        self,
-        left,
-        bottom,
-        width,
-        height,
-        color,
-        label,
-        text_color=BLACK,
-    ):
+    def draw_background(self):
+        if self.background_texture:
+            arcade.draw_texture_rect(
+                self.background_texture,
+                arcade.LBWH(
+                    0,
+                    0,
+                    SCREEN_WIDTH,
+                    SCREEN_HEIGHT,
+                ),
+                pixelated=True,
+            )
+
+            # Cover the unnecessary wall shelf.
+            arcade.draw_lbwh_rectangle_filled(
+                445,
+                510,
+                340,
+                180,
+                WALL,
+            )
+
+            return
+
+        arcade.draw_lbwh_rectangle_filled(
+            0,
+            190,
+            SCREEN_WIDTH,
+            SCREEN_HEIGHT - 190,
+            WALL,
+        )
+
+        arcade.draw_lbwh_rectangle_filled(
+            0,
+            0,
+            SCREEN_WIDTH,
+            190,
+            FLOOR,
+        )
+
+        for y in range(20, 190, 32):
+            arcade.draw_line(
+                0,
+                y,
+                SCREEN_WIDTH,
+                y,
+                FLOOR_LINE,
+                2,
+            )
+
+        arcade.draw_line(
+            0,
+            190,
+            SCREEN_WIDTH,
+            190,
+            DARK_BROWN,
+            5,
+        )
+
+    def draw_hud_card(self, label, value, left):
         arcade.draw_lbwh_rectangle_filled(
             left,
-            bottom,
-            width,
-            height,
-            color,
+            630,
+            82,
+            48,
+            HUD_CREAM,
+        )
+
+        arcade.draw_lbwh_rectangle_outline(
+            left,
+            630,
+            82,
+            48,
+            HUD_BORDER,
+            2,
         )
 
         arcade.draw_text(
             label,
             left + 8,
-            bottom + height / 2 - 8,
-            text_color,
-            12,
+            655,
+            DARK_BROWN,
+            9,
+        )
+
+        arcade.draw_text(
+            value,
+            left + 8,
+            637,
+            BLACK,
+            13,
+        )
+
+    def draw_flower_bucket(self, flower, x, y):
+        texture = self.bucket_textures.get(
+            flower.name
+        )
+
+        if texture:
+            arcade.draw_texture_rect(
+                texture,
+                arcade.LBWH(
+                    x - 50,
+                    y - 38,
+                    100,
+                    105,
+                ),
+                pixelated=True,
+            )
+
+        label = f"{flower.name}  ${flower.price}"
+
+        arcade.draw_text(
+            label,
+            x - 48,
+            y - 55,
+            BLACK,
+            8,
         )
 
     def draw_end_screen(self):
@@ -221,6 +346,7 @@ class PetalPerfectGame(arcade.Window):
             return
 
         self.clear(CREAM)
+        self.draw_background()
 
         arcade.draw_text(
             "PETAL PERFECT",
@@ -230,49 +356,14 @@ class PetalPerfectGame(arcade.Window):
             26,
         )
 
-        self.draw_box(
-            25,
-            500,
-            100,
-            135,
-            DARK_BROWN,
-            "DOOR",
-            WHITE,
-        )
-
-        self.draw_box(
-            350,
-            500,
-            310,
-            55,
-            BROWN,
-            "FRONT DESK",
-            WHITE,
-        )
-
-        self.draw_box(
-            740,
-            55,
-            205,
-            135,
-            PURPLE,
-            "WRAPPING",
-            WHITE,
-        )
-
-        for flower, (x, y) in zip(FLOWERS, FLOWER_SPOTS):
-            flower_color = FLOWER_COLORS.get(
-                flower.name,
-                LIGHT_GRAY,
-            )
-
-            self.draw_box(
-                x - 55,
-                y - 40,
-                110,
-                80,
-                flower_color,
-                f"{flower.name} ${flower.price}",
+        for flower, (x, y) in zip(
+            FLOWERS,
+            FLOWER_SPOTS,
+        ):
+            self.draw_flower_bucket(
+                flower,
+                x,
+                y,
             )
 
         arcade.draw_lbwh_rectangle_filled(
@@ -291,7 +382,10 @@ class PetalPerfectGame(arcade.Window):
             11,
         )
 
-        if self.customer and self.customer.state != CustomerState.GONE:
+        if (
+            self.customer
+            and self.customer.state != CustomerState.GONE
+        ):
             arcade.draw_lbwh_rectangle_filled(
                 self.customer.x - 16,
                 self.customer.y - 16,
@@ -308,23 +402,34 @@ class PetalPerfectGame(arcade.Window):
                 10,
             )
 
+        order_left, order_bottom, order_width, order_height = (
+            ORDER_PANEL_RECT
+        )
+
         arcade.draw_lbwh_rectangle_filled(
-            15,
-            10,
-            700,
-            115,
-            WHITE,
+            order_left,
+            order_bottom,
+            order_width,
+            order_height,
+            HUD_CREAM,
+        )
+
+        arcade.draw_lbwh_rectangle_outline(
+            order_left,
+            order_bottom,
+            order_width,
+            order_height,
+            HUD_BORDER,
+            2,
         )
 
         if self.customer:
-            required_flowers = self.customer.required_flowers
+            required = (
+                self.customer.required_flowers
+                or [self.customer.requested_flower]
+            )
 
-            if not required_flowers:
-                required_flowers = [
-                    self.customer.requested_flower
-                ]
-
-            required_text = " or ".join(required_flowers)
+            required_text = " or ".join(required)
 
             arcade.draw_text(
                 (
@@ -332,14 +437,15 @@ class PetalPerfectGame(arcade.Window):
                     f"Wants: {required_text} | "
                     f"Budget: ${self.customer.budget}"
                 ),
-                25,
-                100,
+                order_left + 12,
+                order_bottom + 70,
                 BLACK,
-                14,
+                10,
             )
 
         bouquet_names = ", ".join(
-            flower.name for flower in self.bouquet.flowers
+            flower.name
+            for flower in self.bouquet.flowers
         )
 
         if not bouquet_names:
@@ -347,85 +453,80 @@ class PetalPerfectGame(arcade.Window):
 
         arcade.draw_text(
             (
-                f"Bouquet ({len(self.bouquet.flowers)}/6): "
+                f"Bouquet "
+                f"({len(self.bouquet.flowers)}/6): "
                 f"{bouquet_names}"
             ),
-            25,
-            72,
+            order_left + 12,
+            order_bottom + 45,
             BLACK,
-            13,
+            10,
         )
 
         arcade.draw_text(
             f"Cost: ${self.bouquet.cost}",
-            25,
-            48,
+            order_left + 12,
+            order_bottom + 22,
             BLACK,
-            13,
+            10,
         )
 
         arcade.draw_text(
             self.status_message,
-            25,
-            24,
-            (160, 45, 45),
-            13,
+            order_left + 175,
+            order_bottom + 22,
+            RED_TEXT,
+            9,
+        )
+
+        # Small horizontal HUD.
+        arcade.draw_lbwh_rectangle_filled(
+            615,
+            622,
+            365,
+            65,
+            HUD_CREAM,
+        )
+
+        arcade.draw_lbwh_rectangle_outline(
+            615,
+            622,
+            365,
+            65,
+            HUD_BORDER,
+            3,
+        )
+
+        self.draw_hud_card(
+            "TIME",
+            f"{max(0, self.time_left):.0f}s",
+            620,
+        )
+
+        self.draw_hud_card(
+            "SCORE",
+            str(self.total_score),
+            710,
+        )
+
+        self.draw_hud_card(
+            "STARS",
+            str(self.total_stars),
+            800,
+        )
+
+        self.draw_hud_card(
+            "TIPS",
+            f"${self.total_tips}",
+            890,
         )
 
         arcade.draw_text(
-            "WASD / arrows: move",
-            735,
-            660,
-            BLACK,
-            12,
-        )
-
-        arcade.draw_text(
-            "Click nearby flowers to collect",
-            735,
-            638,
-            BLACK,
-            12,
-        )
-
-        arcade.draw_text(
-            "Click WRAPPING nearby to submit",
-            735,
-            616,
-            BLACK,
-            12,
-        )
-
-        arcade.draw_text(
-            f"Time: {max(0, self.time_left):.0f}s",
-            735,
-            570,
-            BLACK,
-            12,
-        )
-
-        arcade.draw_text(
-            f"Score: {self.total_score}",
-            735,
-            546,
-            BLACK,
-            12,
-        )
-
-        arcade.draw_text(
-            f"Stars: {self.total_stars} | Tips: ${self.total_tips}",
-            735,
-            522,
-            BLACK,
-            12,
-        )
-
-        arcade.draw_text(
-            f"Customer {self.order_number + 1}/5",
-            735,
-            498,
-            BLACK,
-            12,
+            f"Customer {min(self.order_number + 1, 5)}/5",
+            845,
+            605,
+            DARK_BROWN,
+            10,
         )
 
     def on_key_press(self, key, modifiers):
@@ -435,7 +536,13 @@ class PetalPerfectGame(arcade.Window):
     def on_key_release(self, key, modifiers):
         self.held_keys.discard(key)
 
-    def on_mouse_press(self, x, y, button, modifiers):
+    def on_mouse_press(
+        self,
+        x,
+        y,
+        button,
+        modifiers,
+    ):
         if self.game_over:
             return
 
@@ -445,7 +552,7 @@ class PetalPerfectGame(arcade.Window):
         ):
             clicked_flower = (
                 flower_x - 55 <= x <= flower_x + 55
-                and flower_y - 40 <= y <= flower_y + 40
+                and flower_y - 60 <= y <= flower_y + 60
             )
 
             if clicked_flower:
@@ -454,6 +561,7 @@ class PetalPerfectGame(arcade.Window):
                     self.player_y,
                     flower_x,
                     flower_y,
+                    maximum_distance=105,
                 ):
                     if self.bouquet.add(flower):
                         self.status_message = (
@@ -471,16 +579,21 @@ class PetalPerfectGame(arcade.Window):
                 return
 
         clicked_wrapping = (
-            740 <= x <= 945
-            and 55 <= y <= 190
+            WRAPPING_RECT[0] <= x <= (
+                WRAPPING_RECT[0] + WRAPPING_RECT[2]
+            )
+            and WRAPPING_RECT[1] <= y <= (
+                WRAPPING_RECT[1] + WRAPPING_RECT[3]
+            )
         )
 
         if clicked_wrapping:
             if not can_interact(
                 self.player_x,
                 self.player_y,
-                740,
-                120,
+                WRAPPING_RECT[0] + 40,
+                WRAPPING_RECT[1] + 60,
+                maximum_distance=115,
             ):
                 self.status_message = (
                     "Walk closer to the wrapping station first."
@@ -512,10 +625,24 @@ class PetalPerfectGame(arcade.Window):
                 self.customer.complete_order()
 
     def player_hits_solid_furniture(self, x, y):
-        if 330 <= x <= 680 and 480 <= y <= 575:
+        desk_left, desk_bottom, desk_width, desk_height = (
+            FRONT_DESK_RECT
+        )
+
+        wrap_left, wrap_bottom, wrap_width, wrap_height = (
+            WRAPPING_RECT
+        )
+
+        if (
+            desk_left <= x <= desk_left + desk_width
+            and desk_bottom <= y <= desk_bottom + desk_height
+        ):
             return True
 
-        if 720 <= x <= 965 and 35 <= y <= 210:
+        if (
+            wrap_left <= x <= wrap_left + wrap_width
+            and wrap_bottom <= y <= wrap_bottom + wrap_height
+        ):
             return True
 
         return False
@@ -525,7 +652,6 @@ class PetalPerfectGame(arcade.Window):
             return
 
         speed = 240 * delta_time
-
         move_x = 0
         move_y = 0
 
@@ -555,60 +681,69 @@ class PetalPerfectGame(arcade.Window):
 
         next_x = max(
             18,
-            min(SCREEN_WIDTH - 18, self.player_x + move_x),
+            min(
+                SCREEN_WIDTH - 18,
+                self.player_x + move_x,
+            ),
         )
 
         next_y = max(
             18,
-            min(SCREEN_HEIGHT - 18, self.player_y + move_y),
+            min(
+                SCREEN_HEIGHT - 18,
+                self.player_y + move_y,
+            ),
         )
 
-        if not self.player_hits_solid_furniture(next_x, next_y):
+        if not self.player_hits_solid_furniture(
+            next_x,
+            next_y,
+        ):
             self.player_x = next_x
             self.player_y = next_y
 
-        if self.customer:
+        if not self.customer:
+            return
 
-            if self.customer.state == CustomerState.WAITING:
-                self.time_left -= delta_time
+        if self.customer.state == CustomerState.WAITING:
+            self.time_left -= delta_time
 
-                if self.time_left <= 0:
-                    result = check_order(
-                        self.customer,
-                        self.bouquet,
-                        0,
-                    )
-
-                    self.status_message = (
-                        "Time's up! " + result["message"]
-                    )
-
-                    self.total_score += result["score"]
-                    self.total_stars += result["stars"]
-                    self.total_tips += result["tip"]
-
-                    self.customer.complete_order()
-
-            old_state = self.customer.state
-
-            self.customer.update(delta_time)
-
-            if (
-                old_state == CustomerState.ENTERING
-                and self.customer.state == CustomerState.WAITING
-            ):
-                self.status_message = (
-                    f"{self.customer.name} is waiting "
-                    "behind the front desk."
+            if self.time_left <= 0:
+                result = check_order(
+                    self.customer,
+                    self.bouquet,
+                    0,
                 )
 
-            if self.customer.state == CustomerState.GONE:
-                self.order_number += 1
+                self.status_message = (
+                    "Time's up! " + result["message"]
+                )
 
-                if self.order_number >= 5:
-                    self.game_over = True
-                else:
-                    self.spawn_customer()
+                self.total_score += result["score"]
+                self.total_stars += result["stars"]
+                self.total_tips += result["tip"]
+
+                self.customer.complete_order()
+
+        old_state = self.customer.state
+        self.customer.update(delta_time)
+
+        if (
+            old_state == CustomerState.ENTERING
+            and self.customer.state == CustomerState.WAITING
+        ):
+            self.status_message = (
+                f"{self.customer.name} is waiting "
+                "behind the front desk."
+            )
+
+        if self.customer.state == CustomerState.GONE:
+            self.order_number += 1
+
+            if self.order_number >= 5:
+                self.game_over = True
+            else:
+                self.spawn_customer()
 
 
 if __name__ == "__main__":
