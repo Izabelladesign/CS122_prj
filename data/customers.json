@@ -1,10 +1,10 @@
 [
   {"name":"Maya Fox","occasion":"Birthday","request":"Bright, cheerful bouquet with at least one sunflower","budget":28,"required_flowers":["Sunflower"],"preferred_colors":["yellow"],"style":"cheerful"},
   {"name":"Noah Bunny","occasion":"Anniversary","request":"Red or pink roses for a romantic bouquet","budget":35,"required_flowers":["Rose"],"preferred_colors":["red","pink"],"style":"romantic"},
-  {"name":"Priya Cat","occasion":"Get-well","request":"Daisies or tulips in yellow or pink","budget":24,"required_flowers":["Daisy","Tulip"],"preferred_colors":["yellow","pink"],"style":"cheerful"},
+  {"name":"Priya Cat","occasion":"Get-well","request":"Daisies or tulips in white or pink","budget":24,"required_flowers":["Daisy","Tulip"],"preferred_colors":["white","pink"],"style":"cheerful"},
   {"name":"Elena Bear","occasion":"Sympathy","request":"At least one white lily; comforting bouquet","budget":32,"required_flowers":["Lily"],"preferred_colors":["white"],"style":"comforting"},
   {"name":"Jordan Duck","occasion":"Graduation","request":"Orchid or sunflower in purple or yellow","budget":36,"required_flowers":["Orchid","Sunflower"],"preferred_colors":["purple","yellow"],"style":"cheerful"},
   {"name":"Aisha Raccoon","occasion":"Thank-you","request":"Pink or white carnations","budget":26,"required_flowers":["Carnation"],"preferred_colors":["pink","white"],"style":"comforting"},
   {"name":"Theo Fox","occasion":"New Baby","request":"Baby's breath with soft white or pink flowers","budget":25,"required_flowers":["Baby's Breath"],"preferred_colors":["white","pink"],"style":"comforting"},
-  {"name":"Sofia Bunny","occasion":"Apology","request":"Pink or white roses; romantic bouquet","budget":30,"required_flowers":["Rose"],"preferred_colors":["pink","white"],"style":"romantic"}
+  {"name":"Sofia Bunny","occasion":"Apology","request":"Red roses; romantic bouquet","budget":30,"required_flowers":["Rose"],"preferred_colors":["red"],"style":"romantic"}
 ]
