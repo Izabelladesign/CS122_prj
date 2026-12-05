@@ -47,13 +47,14 @@ def check_order(customer, bouquet, seconds_left=60):
         for flower in flowers
     )
 
-    if matching_colors >= len(flowers) / 2:
+    if matching_colors > len(flowers) / 2:
         score += 20
 
     # Style match: 15 points
     style_flowers = STYLE_FLOWERS.get(customer.style, set())
 
-    if any(flower.name in style_flowers for flower in flowers):
+    if (any(flower.name in style_flowers for flower in flowers)
+            and (customer.style != "romantic" or len(flowers) >= 3)):
         score += 15
 
     # Budget: 15 points

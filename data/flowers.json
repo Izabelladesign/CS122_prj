@@ -1,10 +1,10 @@
 [
-  {"name": "Rose", "colors": ["red", "pink", "white"], "meaning": "Love, romance, apology", "price": 8},
-  {"name": "Tulip", "colors": ["red", "yellow", "purple"], "meaning": "Happiness, spring, new beginnings", "price": 5},
-  {"name": "Sunflower", "colors": ["yellow"], "meaning": "Joy, encouragement, graduation", "price": 6},
-  {"name": "Lily", "colors": ["white", "pink"], "meaning": "Sympathy, peace, elegance", "price": 9},
-  {"name": "Daisy", "colors": ["white", "yellow"], "meaning": "Friendship, cheer, get-well", "price": 4},
-  {"name": "Orchid", "colors": ["purple", "white"], "meaning": "Luxury, celebration, elegance", "price": 10},
-  {"name": "Carnation", "colors": ["pink", "red", "white"], "meaning": "Gratitude, family, Mother's Day", "price": 4},
-  {"name": "Baby's Breath", "colors": ["white"], "meaning": "Softness, purity, support flower", "price": 3}
+  {"name": "Rose", "color": "red", "price": 8, "meaning": "Love, romance, apology"},
+  {"name": "Tulip", "color": "pink", "price": 5, "meaning": "Happiness, spring, new beginnings"},
+  {"name": "Sunflower", "color": "yellow", "price": 6, "meaning": "Joy, encouragement, graduation"},
+  {"name": "Lily", "color": "white", "price": 9, "meaning": "Sympathy, peace, elegance"},
+  {"name": "Daisy", "color": "white", "price": 4, "meaning": "Friendship, cheer, get-well"},
+  {"name": "Orchid", "color": "purple", "price": 10, "meaning": "Luxury, celebration, elegance"},
+  {"name": "Carnation", "color": "pink", "price": 4, "meaning": "Gratitude, family, Mother's Day"},
+  {"name": "Baby's Breath", "color": "white", "price": 3, "meaning": "Softness, purity, support"}
 ]

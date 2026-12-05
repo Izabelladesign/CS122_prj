@@ -1,26 +1,26 @@
+# Petal Perfect
 
-## Controls
+A flower shop game made with Python and Arcade. Make bouquets for animal customers during a five-customer shift.
 
-- ENTER: Start or restart the game
-- W/A/S/D or arrow keys: Move player
-- Mouse click: Pick a flower when nearby
-- Q: Change the color of the nearest flower
-- R: Remove the last flower from the bouquet
-- C: Clear the bouquet
-- Mouse click on wrapping station: Submit bouquet when nearby
-- ESC: End shift
+## Run
 
-## Gameplay
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python game.py
+```
 
-1. Read the customer's order.
-2. Walk to a flower display.
-3. Stand close to the flower and click it.
-4. Collect 2–6 stems.
-5. Walk to the wrapping station.
-6. Click the wrapping station to submit.
-7. Repeat for five customers.
+On Windows, activate the environment with `.venv\Scripts\activate` instead.
 
-All characters, flowers, and stations use placeholder
-rectangles. Artwork will be added later.
+## Play
 
-Scoring is currently a placeholder.
+- Move with WASD or the arrow keys.
+- Press Enter on the title screen to start, or on the final screen to start a new shift.
+- Walk near a flower bucket and click it to add a stem. Bouquets hold up to six stems.
+- Press U to remove the last flower or C to clear the bouquet.
+- Press Escape to pause. In the pause menu, Escape resumes, R restarts the shift, and M returns to the main menu. Restarting or returning to the menu discards the current shift.
+- Walk near the wrapping table and click it to submit your bouquet. The customer needs to have arrived first.
+- Each shift has five randomly selected customers. Orders are scored based on flowers, colors, style, budget, and time. An expired order earns no points or tip.
+
+Customer requests are in `data/customers.json`; flowers and prices are in `data/flowers.json`.

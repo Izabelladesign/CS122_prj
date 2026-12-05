@@ -1,10 +1,12 @@
-"""Framework-free rules and movement state for Petal Perfect."""
+"""Flowers, bouquets, and customer movement."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
 from math import hypot
+import json
+from pathlib import Path
 
 
 class CustomerState(str, Enum):
@@ -19,18 +21,11 @@ class Flower:
     name: str
     color: str
     price: int
+    meaning: str = ""
 
 
-FLOWERS = (
-    Flower("Rose", "red", 8),
-    Flower("Tulip", "pink", 5),
-    Flower("Sunflower", "yellow", 6),
-    Flower("Lily", "white", 9),
-    Flower("Daisy", "white", 4),
-    Flower("Orchid", "purple", 10),
-    Flower("Carnation", "pink", 4),
-    Flower("Baby's Breath", "white", 3),
-)
+with (Path(__file__).parent / "data" / "flowers.json").open(encoding="utf-8") as file:
+    FLOWERS = tuple(Flower(**entry) for entry in json.load(file))
 
 
 @dataclass
@@ -57,7 +52,6 @@ class Bouquet:
 class Customer:
     name: str
 
-    # Existing game fields
     requested_flower: str = ""
     budget: int = 0
     x: float = 0
@@ -65,7 +59,6 @@ class Customer:
     desk_target: tuple[float, float] = (0, 0)
     door_target: tuple[float, float] = (0, 0)
 
-    # New customer-request fields
     occasion: str = ""
     request: str = ""
     required_flowers: list[str] = field(default_factory=list)
@@ -123,29 +116,3 @@ def can_interact(
     return hypot(player_x - target_x, player_y - target_y) <= maximum_distance
 
 
-def bouquet_is_acceptable(
-    customer: Customer,
-    bouquet: Bouquet,
-) -> tuple[bool, str]:
-    if len(bouquet.flowers) < 2:
-        return False, "Add at least 2 flowers."
-
-    if bouquet.cost > customer.budget:
-        return False, "That bouquet is over budget."
-
-    required_flowers = customer.required_flowers
-
-    # Keeps the old hardcoded customer format working too.
-    if not required_flowers and customer.requested_flower:
-        required_flowers = [customer.requested_flower]
-
-    has_required_flower = any(
-        flower.name in required_flowers
-        for flower in bouquet.flowers
-    )
-
-    if not has_required_flower:
-        requested = " or ".join(required_flowers)
-        return False, f"Include: {requested}."
-
-    return True, "Order complete!"
